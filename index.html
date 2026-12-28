@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="纯本地运行的数据安全与合规检查工具，支持敏感信息识别、数据质量分析和本地报告导出。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>数安镜 · 企业数据安全与合规</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/xlsx.full.min.js"></script>
+  <script defer src="./compliance-engine.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="数安镜首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.2c0 4.7 3.2 8.2 7.5 9.8 4.3-1.6 7.5-5.1 7.5-9.8V6L12 3Z" stroke="currentColor" stroke-width="1.8"/><path d="m8.7 12 2.1 2.1 4.6-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span><strong>数安镜</strong><small>DATA COMPLIANCE</small></span>
+    </a>
+    <div class="local-pill"><span class="status-dot"></span>本地引擎已就绪<span class="pill-divider"></span>无云端连接</div>
+  </header>
+
+  <main id="main-content">
+    <section id="welcome" class="welcome">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span>企业数据安全与合规检查</div>
+          <h1>看清数据风险，<br><em>不必交出数据。</em></h1>
+          <p class="hero-description">在浏览器内识别敏感信息、检查数据质量、定位风险字段。文件不离开当前设备，让每一次检查都更安心。</p>
+          <div class="hero-actions">
+            <button id="select-file" class="button button-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              选择数据文件
+            </button>
+            <button id="load-sample" class="button button-secondary" type="button">使用演示数据</button>
+          </div>
+          <div class="format-note">支持 CSV、XLSX、XLS · 单文件最大 30 MB · 首个工作表</div>
+        </div>
+        <div class="privacy-card" aria-label="本地隐私保护说明">
+          <div class="privacy-visual" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <svg viewBox="0 0 64 64" fill="none"><path d="M32 7 12 15v14c0 12.7 8.4 22.2 20 28 11.6-5.8 20-15.3 20-28V15L32 7Z" fill="currentColor" opacity=".1"/><path d="M32 7 12 15v14c0 12.7 8.4 22.2 20 28 11.6-5.8 20-15.3 20-28V15L32 7Z" stroke="currentColor" stroke-width="2"/><rect x="24" y="27" width="16" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M27 27v-4a5 5 0 0 1 10 0v4M32 33v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <h2>数据主权，始终在你手中</h2>
+          <p>文件解析、规则检查、图表生成与报告导出，全部在当前浏览器中完成。</p>
+          <ul class="privacy-list">
+            <li><span>01</span><div><strong>零文件上传</strong><small>没有接收业务数据的服务器</small></div><b>✓</b></li>
+            <li><span>02</span><div><strong>零云端分析</strong><small>不调用云端大模型或外部接口</small></div><b>✓</b></li>
+            <li><span>03</span><div><strong>默认脱敏展示</strong><small>预览和导出优先保护敏感字段</small></div><b>✓</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="选择或拖放数据文件">
+        <div class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z" stroke="currentColor" stroke-width="1.6"/><path d="M14 3v6h6M8 14h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div><strong>将数据文件拖放到这里</strong><span>或点击选择文件，开始一次完全本地的检查</span></div>
+        <span class="drop-action">浏览文件 →</span>
+      </div>
+
+      <div class="capability-grid">
+        <article><span class="capability-number">01</span><div><h3>敏感信息识别</h3><p>定位身份证、银行卡、手机号、邮箱等字段，按风险程度分级。</p></div></article>
+        <article><span class="capability-number">02</span><div><h3>数据质量体检</h3><p>检查缺失、重复、格式不一致和数值离群点，呈现字段画像。</p></div></article>
+        <article><span class="capability-number">03</span><div><h3>本地报告导出</h3><p>生成不含原始数据行的合规报告，以及默认脱敏的数据副本。</p></div></article>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard" hidden aria-label="数据合规检查结果">
+      <div class="source-bar">
+        <div class="source-identity">
+          <span class="file-badge" aria-hidden="true">DATA</span>
+          <div><strong id="source-name"></strong><small id="source-meta"></small></div>
+          <span class="local-check"><span class="status-dot"></span>已在本机完成</span>
+        </div>
+        <div class="source-actions">
+          <button id="export-data" class="button button-quiet" type="button">导出脱敏 CSV</button>
+          <button id="export-report" class="button button-primary button-small" type="button">导出合规报告</button>
+          <button id="new-file" class="icon-button" type="button" title="检查新文件" aria-label="检查新文件">×</button>
+        </div>
+      </div>
+
+      <div class="result-heading">
+        <div><div class="eyebrow"><span></span>LOCAL INSPECTION REPORT</div><h2>数据安全与质量概览</h2><p id="result-subtitle"></p></div>
+        <div id="risk-badge" class="risk-badge"></div>
+      </div>
+
+      <div class="metrics-grid">
+        <article class="metric-card score-card">
+          <div><span class="metric-label">风险治理评分</span><div class="score-line"><strong id="score-value">—</strong><small>/ 100</small></div><p>基于当前规则集的排查参考</p></div>
+          <div id="score-ring" class="score-ring"><span>评分</span></div>
+        </article>
+        <article class="metric-card"><span class="metric-label">数据规模</span><strong id="rows-value" class="metric-value">—</strong><p id="columns-value"></p><span class="metric-icon">▤</span></article>
+        <article class="metric-card"><span class="metric-label">敏感字段</span><strong id="sensitive-value" class="metric-value">—</strong><p id="high-risk-value"></p><span class="metric-icon metric-icon-warm">◎</span></article>
+        <article class="metric-card"><span class="metric-label">质量问题</span><strong id="quality-value" class="metric-value">—</strong><p id="missing-value"></p><span class="metric-icon">◇</span></article>
+      </div>
+
+      <div class="analysis-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><span class="section-kicker">SENSITIVE DATA</span><h3>敏感信息分布</h3></div><span class="panel-note">按识别条数统计</span></div>
+          <div id="sensitive-chart" class="bar-chart"></div>
+          <div class="chart-legend"><span><i class="legend-high"></i>高敏感信息</span><span><i class="legend-medium"></i>个人信息</span></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="section-kicker">DATA QUALITY</span><h3>数据质量信号</h3></div><span class="panel-note">全量本地检查</span></div>
+          <div class="quality-list">
+            <div><span class="quality-symbol">∅</span><div><strong>缺失单元格</strong><small>建议回溯必填规则与采集流程</small></div><b id="quality-missing">0</b></div>
+            <div><span class="quality-symbol">≡</span><div><strong>完全重复行</strong><small>排查重复导入与重复采集</small></div><b id="quality-duplicates">0</b></div>
+            <div><span class="quality-symbol">↗</span><div><strong>数值离群点</strong><small>结合业务口径复核异常数值</small></div><b id="quality-outliers">0</b></div>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel findings-panel">
+        <div class="panel-heading findings-heading">
+          <div><span class="section-kicker">RISK FINDINGS</span><h3>风险明细与治理建议</h3></div>
+          <div class="filter-group" role="group" aria-label="按风险等级筛选">
+            <button class="filter-button active" type="button" data-filter="all">全部</button>
+            <button class="filter-button" type="button" data-filter="high">高风险</button>
+            <button class="filter-button" type="button" data-filter="medium">需关注</button>
+            <button class="filter-button" type="button" data-filter="low">提示</button>
+          </div>
+        </div>
+        <div id="findings-list" class="findings-list"></div>
+      </article>
+
+      <article class="panel preview-panel">
+        <div class="panel-heading preview-heading">
+          <div><span class="section-kicker">DATA PREVIEW</span><h3>数据预览</h3><p id="preview-note"></p></div>
+          <label class="mask-control"><input id="mask-toggle" type="checkbox" checked><span class="toggle-track"></span>敏感信息脱敏</label>
+        </div>
+        <div class="table-scroll"><table><thead id="preview-head"></thead><tbody id="preview-body"></tbody></table></div>
+        <div class="pagination"><span id="page-info"></span><div><button id="prev-page" class="button button-quiet" type="button">上一页</button><button id="next-page" class="button button-quiet" type="button">下一页</button></div></div>
+      </article>
+
+      <div class="security-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4.5 6v5.2c0 4.7 3.2 8.2 7.5 9.8 4.3-1.6 7.5-5.1 7.5-9.8V6L12 3Z" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><p><strong>边界说明：</strong>本工具基于内置规则进行自动化排查，评分用于数据治理参考，不构成法律意见或合规认证。离群点不代表错误，需结合实际业务复核。</p></div>
+    </section>
+  </main>
+
+  <footer><span>数安镜 · 企业数据安全与合规工具</span><span><i class="status-dot"></i>所有计算均在当前设备完成</span></footer>
+  <input id="file-input" type="file" accept=".csv,.xlsx,.xls" hidden>
+  <div id="loading" class="loading" hidden><div class="spinner"></div><strong>正在本地解析与检查</strong><span>文件不会上传到任何服务器</span></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
